@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <title>busseyl starred repos</title>
   <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/@mdi/font@6.x/css/materialdesignicons.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/vuetify@2.x/dist/vuetify.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/vuetify@4.3.5/dist/vuetify.min.css" rel="stylesheet">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, minimal-ui">
   <style>
     .repo-name a {
@@ -26,6 +26,7 @@
       white-space: nowrap;
       font-size: 0.75rem !important;
       font-weight: 600 !important;
+      color: rgba(0,0,0,.6);
     }
     .repo-table td {
       font-size: 0.82rem;
@@ -45,6 +46,11 @@
       font-size: 1rem !important;
       font-weight: 600 !important;
     }
+    /* Vuetify 4 MD3 outlines borders at 0.87 black; match the live site's .12 */
+    .v-card--variant-outlined,
+    .v-chip--variant-outlined {
+      border-color: rgba(0,0,0,.12);
+    }
     .results-bar {
       font-size: 0.82rem;
       color: rgba(0,0,0,.54);
@@ -53,12 +59,12 @@
 </head>
 <body>
 <div id="app"></div>
-<script src="https://cdn.jsdelivr.net/npm/vue@2.x/dist/vue.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/vuetify@2.x/dist/vuetify.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.46/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vuetify@4.3.5/dist/vuetify.min.js"></script>
 <script type="text/x-template" id="main">
   <v-app>
     <!-- ── App bar ─────────────────────────────────────── -->
-    <v-app-bar app color="white" flat elevate-on-scroll>
+    <v-app-bar app color="white" flat>
       <v-toolbar-title class="font-weight-light">busseyl.github.io</v-toolbar-title>
       <v-spacer></v-spacer>
 
@@ -68,65 +74,64 @@
         v-model="searchQuery"
         placeholder="Search repos…"
         prepend-inner-icon="mdi-magnify"
-        outlined
-        dense
+        density="compact"
         hide-details
         clearable
         class="mr-3"
         style="max-width:280px"
       ></v-text-field>
 
-      <v-btn text small href="ref/STARRED_REPOS.md" rel="noopener" target="_blank">
-        <v-icon small left>mdi-file-document-outline</v-icon>
+      <v-btn variant="text" size="small" href="ref/STARRED_REPOS.md" rel="noopener" target="_blank">
+        <v-icon start size="small">mdi-file-document-outline</v-icon>
         Markdown
       </v-btn>
     </v-app-bar>
 
     <!-- ── Main ───────────────────────────────────────── -->
     <v-main>
-      <v-container fluid class="py-6">
+      <v-container fluid class="px-3 py-4">
 
         <!-- Loading -->
-        <v-row v-if="isLoading" justify="center">
-          <v-col cols="12" lg="10" xl="9" class="text-center py-12">
+        <v-row v-if="isLoading" class="justify-center">
+          <v-col cols="12" class="text-center py-12">
             <v-progress-circular indeterminate color="primary" size="48"></v-progress-circular>
-            <div class="mt-4 text-body-1 grey--text">Loading starred repositories…</div>
+            <div class="mt-4 text-body-large text-grey">Loading starred repositories…</div>
           </v-col>
         </v-row>
 
         <!-- Error -->
-        <v-row v-else-if="error" justify="center">
-          <v-col cols="12" lg="10" xl="9">
-            <v-alert border="left" colored-border prominent type="error">{{ error }}</v-alert>
+        <v-row v-else-if="error" class="justify-center">
+          <v-col cols="12">
+            <v-alert border="start" border-color="error" prominent type="error">{{ error }}</v-alert>
           </v-col>
         </v-row>
 
         <!-- Content -->
-        <v-row v-else justify="center">
-          <v-col cols="12" lg="10" xl="9">
+        <v-row v-else class="justify-center">
+          <v-col cols="12">
 
             <!-- ── Filter panel ───────────────────────── -->
-            <v-card outlined class="mb-4 filter-panel">
+            <v-card variant="outlined" class="mb-4 filter-panel">
               <v-card-title class="py-3 px-4 d-flex align-center">
-                <v-icon small class="mr-2">mdi-filter-variant</v-icon>
-                <span class="text-body-1 font-weight-medium">Filter by topic</span>
-                <v-chip x-small class="ml-2" v-if="selectedTopics.length" color="primary" text-color="white">
+                <v-icon size="small" class="mr-2">mdi-filter-variant</v-icon>
+                <span class="text-body-large font-weight-medium">Filter by topic</span>
+                <v-chip size="x-small" class="ml-2 bg-primary text-white" v-if="selectedTopics.length">
                   {{ selectedTopics.length }} selected
                 </v-chip>
                 <v-spacer></v-spacer>
                 <v-btn
                   v-if="selectedTopics.length"
-                  x-small text color="grey darken-1"
+                  size="x-small" variant="text" color="grey-darken-1"
                   @click="clearTopics"
                 >
                   Clear all
                 </v-btn>
                 <v-btn
-                  x-small text color="grey darken-1"
+                  size="x-small" variant="text" color="grey-darken-1"
                   class="ml-1"
                   @click="filterExpanded = !filterExpanded"
                 >
-                  <v-icon small>{{ filterExpanded ? 'mdi-chevron-up' : 'mdi-chevron-down' }}</v-icon>
+                  <v-icon size="small">{{ filterExpanded ? 'mdi-chevron-up' : 'mdi-chevron-down' }}</v-icon>
                 </v-btn>
               </v-card-title>
 
@@ -136,15 +141,15 @@
                     <v-chip
                       v-for="topic in sortedTopics"
                       :key="topic.name"
-                      x-small
+                      size="x-small"
                       class="topic-chip mr-1 mb-1"
+                      :variant="isSelected(topic.name) ? 'flat' : 'outlined'"
                       :color="isSelected(topic.name) ? 'primary' : undefined"
-                      :text-color="isSelected(topic.name) ? 'white' : undefined"
-                      :outlined="!isSelected(topic.name)"
+                      :class="{ 'text-white': isSelected(topic.name) }"
                       @click="toggleTopic(topic.name)"
                     >
                       {{ topic.name }}
-                      <span class="ml-1 grey--text text--darken-1">({{ topic.count }})</span>
+                      <span class="ml-1" :class="isSelected(topic.name) ? 'text-white' : 'text-grey-darken-1'">({{ topic.count }})</span>
                     </v-chip>
                   </div>
                 </v-card-text>
@@ -161,9 +166,8 @@
                 <v-chip
                   v-for="t in selectedTopics"
                   :key="t"
-                  x-small close
-                  color="primary" text-color="white"
-                  class="ml-1"
+                  size="x-small" closable
+                  color="primary" class="ml-1 bg-primary text-white"
                   @click:close="toggleTopic(t)"
                 >{{ t }}</v-chip>
               </span>
@@ -176,72 +180,70 @@
             <v-card
               v-for="cat in filteredCategories"
               :key="cat.name"
-              outlined
+              variant="outlined"
               class="mb-4"
             >
               <v-card-title class="py-3 px-4 category-header">
                 {{ cat.name }}
-                <v-chip x-small class="ml-2">{{ cat.repos.length }}</v-chip>
+                <v-chip size="x-small" class="ml-2">{{ cat.repos.length }}</v-chip>
               </v-card-title>
 
               <v-divider></v-divider>
 
-              <v-simple-table class="repo-table" dense>
-                <template v-slot:default>
-                  <thead>
-                    <tr>
-                      <th>Repository</th>
-                      <th>Description</th>
-                      <th>Language</th>
-                      <th class="text-right">Stars</th>
-                      <th class="text-right">Forks</th>
-                      <th>Updated</th>
-                      <th>Topics</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="repo in cat.repos" :key="repo.full_name">
-                      <td class="repo-name">
-                        <a :href="repo.html_url" target="_blank" rel="noopener noreferrer">
-                          {{ repo.full_name }}
-                        </a>
-                      </td>
-                      <td>
-                        <div class="repo-description">{{ repo.description || '' }}</div>
-                      </td>
-                      <td>
-                        <v-chip x-small label v-if="repo.language" outlined>{{ repo.language }}</v-chip>
-                      </td>
-                      <td class="text-right num-col">{{ formatNum(repo.stars) }}</td>
-                      <td class="text-right num-col">{{ formatNum(repo.forks) }}</td>
-                      <td class="num-col">{{ repo.updated_at }}</td>
-                      <td>
-                        <v-chip
-                          v-for="topic in repo.topics"
-                          :key="topic"
-                          x-small
-                          class="topic-chip mr-1 mb-1"
-                          :color="isSelected(topic) ? 'primary' : undefined"
-                          :text-color="isSelected(topic) ? 'white' : undefined"
-                          :outlined="!isSelected(topic)"
-                          @click="toggleTopic(topic)"
-                        >{{ topic }}</v-chip>
-                      </td>
-                    </tr>
-                  </tbody>
-                </template>
-              </v-simple-table>
+              <v-table class="repo-table" density="compact">
+                <thead>
+                  <tr>
+                    <th>Repository</th>
+                    <th>Description</th>
+                    <th>Language</th>
+                    <th class="text-right">Stars</th>
+                    <th class="text-right">Forks</th>
+                    <th>Updated</th>
+                    <th>Topics</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="repo in cat.repos" :key="repo.full_name">
+                    <td class="repo-name">
+                      <a :href="repo.html_url" target="_blank" rel="noopener noreferrer">
+                        {{ repo.full_name }}
+                      </a>
+                    </td>
+                    <td>
+                      <div class="repo-description">{{ repo.description || '' }}</div>
+                    </td>
+                    <td>
+                      <v-chip size="x-small" variant="outlined" v-if="repo.language">{{ repo.language }}</v-chip>
+                    </td>
+                    <td class="text-right num-col">{{ formatNum(repo.stars) }}</td>
+                    <td class="text-right num-col">{{ formatNum(repo.forks) }}</td>
+                    <td class="num-col">{{ repo.updated_at }}</td>
+                    <td>
+                      <v-chip
+                        v-for="topic in repo.topics"
+                        :key="topic"
+                        size="x-small"
+                        class="topic-chip mr-1 mb-1"
+                        :variant="isSelected(topic) ? 'flat' : 'outlined'"
+                        :color="isSelected(topic) ? 'primary' : undefined"
+                        :class="{ 'text-white': isSelected(topic) }"
+                        @click="toggleTopic(topic)"
+                      >{{ topic }}</v-chip>
+                    </td>
+                  </tr>
+                </tbody>
+              </v-table>
             </v-card>
 
             <!-- No results -->
-            <v-card v-if="filteredCategories.length === 0" outlined class="pa-8 text-center">
-              <v-icon large class="mb-3 grey--text">mdi-magnify-remove-outline</v-icon>
-              <div class="text-h6 grey--text">No repositories match your filters.</div>
-              <v-btn text color="primary" class="mt-3" @click="clearAll">Clear filters</v-btn>
+            <v-card v-if="filteredCategories.length === 0" variant="outlined" class="pa-8 text-center">
+              <v-icon size="large" class="mb-3 text-grey">mdi-magnify-remove-outline</v-icon>
+              <div class="text-title-large text-grey">No repositories match your filters.</div>
+              <v-btn variant="text" color="primary" class="mt-3" @click="clearAll">Clear filters</v-btn>
             </v-card>
 
             <!-- Footer -->
-            <div class="text-caption grey--text text-center mt-4">
+            <div class="text-body-small text-grey text-center mt-4">
               Snapshot date: {{ snapshotDate }} · {{ totalRepos }} repositories
             </div>
 

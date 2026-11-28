@@ -1,9 +1,26 @@
 const dataPath = 'ref/repos-data.json'
 
-new Vue({
-  el: '#app',
+const { createApp } = Vue
+const { createVuetify } = Vuetify
+
+// Vuetify 4: default theme is 'system' — pin the original light theme and
+// primary blue so the site keeps its look.
+const vuetify = createVuetify({
+  icons: { defaultSet: 'mdi' },
+  theme: {
+    defaultTheme: 'light',
+    themes: {
+      light: {
+        colors: {
+          primary: '#1976D2',
+        },
+      },
+    },
+  },
+})
+
+createApp({
   template: '#main',
-  vuetify: new Vuetify(),
 
   data () {
     return {
@@ -124,3 +141,5 @@ new Vue({
     this.loadData()
   },
 })
+  .use(vuetify)
+  .mount('#app')
